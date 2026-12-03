@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare'de görünecek Worker adı (istediğin gibi değiştirebilirsin)
+  "name": "savagebots-yeni",
+  // Nitro (cloudflare_module) çıktısı: `vite build` sonrası .output/ altında oluşur
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    // Statik dosyalar (JS/CSS/görsel) Worker çalışmadan doğrudan edge'den servis edilir
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+  // Özel alan adı: Cloudflare paneli > Workers > savagebots > Settings > Domains & Routes
+  // veya: "routes": [{ "pattern": "savagebots.com", "custom_domain": true }]
+}
