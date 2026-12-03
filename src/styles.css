@@ -1,0 +1,283 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-announcement: var(--announcement);
+  --color-primary-soft: var(--primary-soft);
+  --color-discord-bg: var(--discord-bg);
+  --color-discord-embed: var(--discord-embed);
+  --color-discord-blurple: var(--discord-blurple);
+  --color-online: var(--online);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.085 0.004 20);
+  --foreground: oklch(0.97 0.004 20);
+  --card: oklch(0.118 0.005 20);
+  --card-foreground: oklch(0.97 0.004 20);
+  --popover: oklch(0.13 0.006 20);
+  --popover-foreground: oklch(0.97 0.004 20);
+  --primary: oklch(0.61 0.225 24);
+  --primary-foreground: oklch(0.985 0.003 20);
+  --secondary: oklch(0.165 0.006 20);
+  --secondary-foreground: oklch(0.95 0.004 20);
+  --muted: oklch(0.16 0.006 20);
+  --muted-foreground: oklch(0.64 0.008 20);
+  --accent: oklch(0.195 0.03 22);
+  --accent-foreground: oklch(0.97 0.004 20);
+  --destructive: oklch(0.61 0.225 24);
+  --destructive-foreground: oklch(0.985 0.003 20);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.61 0.225 24);
+  --chart-1: oklch(0.61 0.225 24);
+  --chart-2: oklch(0.72 0.18 152);
+  --chart-3: oklch(0.58 0.19 273);
+  --chart-4: oklch(0.78 0.15 80);
+  --chart-5: oklch(0.68 0.18 20);
+  --sidebar: oklch(0.105 0.005 20);
+  --sidebar-foreground: oklch(0.97 0.004 20);
+  --sidebar-primary: oklch(0.61 0.225 24);
+  --sidebar-primary-foreground: oklch(0.985 0.003 20);
+  --sidebar-accent: oklch(0.18 0.026 22);
+  --sidebar-accent-foreground: oklch(0.97 0.004 20);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.61 0.225 24);
+  --announcement: oklch(0.165 0.046 22);
+  --primary-soft: oklch(0.61 0.225 24 / 15%);
+  --discord-bg: oklch(0.145 0.007 20);
+  --discord-embed: oklch(0.118 0.006 20);
+  --discord-blurple: oklch(0.58 0.19 273);
+  --online: oklch(0.72 0.18 152);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.085 0.004 20);
+  --foreground: oklch(0.97 0.004 20);
+  --card: oklch(0.118 0.005 20);
+  --card-foreground: oklch(0.97 0.004 20);
+  --popover: oklch(0.13 0.006 20);
+  --popover-foreground: oklch(0.97 0.004 20);
+  --primary: oklch(0.61 0.225 24);
+  --primary-foreground: oklch(0.985 0.003 20);
+  --secondary: oklch(0.165 0.006 20);
+  --secondary-foreground: oklch(0.95 0.004 20);
+  --muted: oklch(0.16 0.006 20);
+  --muted-foreground: oklch(0.64 0.008 20);
+  --accent: oklch(0.195 0.03 22);
+  --accent-foreground: oklch(0.97 0.004 20);
+  --destructive: oklch(0.61 0.225 24);
+  --destructive-foreground: oklch(0.985 0.003 20);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.61 0.225 24);
+  --announcement: oklch(0.165 0.046 22);
+  --primary-soft: oklch(0.61 0.225 24 / 15%);
+  --discord-bg: oklch(0.145 0.007 20);
+  --discord-embed: oklch(0.118 0.006 20);
+  --discord-blurple: oklch(0.58 0.19 273);
+  --online: oklch(0.72 0.18 152);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: 7rem;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+@keyframes savage-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.savage-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: savage-marquee 26s linear infinite;
+}
+
+.savage-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.savage-hero-glow {
+  background:
+    radial-gradient(58% 45% at 72% 36%, oklch(0.61 0.225 24 / 13%), transparent 70%),
+    radial-gradient(48% 38% at 18% 22%, oklch(0.52 0.19 20 / 9%), transparent 70%);
+}
+
+.savage-section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 10%) 25%, oklch(0.61 0.225 24 / 32%) 50%, oklch(1 0 0 / 10%) 75%, transparent);
+}
+
+@keyframes savage-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.savage-fade-up {
+  animation: savage-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.savage-card-smooth {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.savage-card-smooth:hover {
+  transform: translateY(-3px);
+  border-color: oklch(0.61 0.225 24 / 38%);
+  box-shadow: 0 18px 42px -18px oklch(0.61 0.225 24 / 24%);
+}
+
+.savage-pricing-card {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 2.2%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 2.2%) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.savage-btn-smooth {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.savage-btn-smooth:hover {
+  transform: translateY(-1px);
+}
+
+/* Akıcı ve yumuşak görünüm */
+html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a, button { transition: color .35s ease, background-color .35s ease, border-color .35s ease, opacity .35s ease, box-shadow .35s ease, transform .35s cubic-bezier(.22,1,.36,1); }
+button:active, a:active { transform: scale(.98); }
+.rounded-2xl { border-radius: 1.5rem; }
+.savage-card-smooth { transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s ease, border-color .6s ease; box-shadow: 0 20px 50px -30px rgb(0 0 0 / .8); }
+.savage-card-smooth:hover { transform: translateY(-3px); box-shadow: 0 28px 60px -28px rgb(220 38 55 / .25); }
+img[src*="savage-logo"] { filter: drop-shadow(0 0 6px rgb(255 255 255 / .18)); }
+@supports (animation-timeline: view()) {
+  main section > div { animation: savage-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 25%; }
+  main #home > div { animation: none; }
+}
+@keyframes savage-reveal { from { opacity: .2; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Sayfa arkasında hafif kırmızılık (yoğunluk için yüzde değerlerini değiştir) */
+.savage-page-bg { position: relative; isolation: isolate; }
+.savage-page-bg::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 0% 15%, rgb(220 38 55 / .17), transparent 70%),
+    radial-gradient(55% 60% at 100% 55%, rgb(220 38 55 / .13), transparent 70%),
+    radial-gradient(80% 50% at 50% 105%, rgb(220 38 55 / .15), transparent 70%),
+    rgb(220 38 55 / .025);
+}
