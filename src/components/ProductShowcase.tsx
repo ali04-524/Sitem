@@ -2,9 +2,11 @@ import { ArrowRight, Check, Shield, Ticket, X, Users, Hash, Lock, Layers } from 
 import savageLogo from "@/assets/savage-logo.png";
 import { ShiftDemo } from "@/components/ShiftDemo";
 import { BotDemos } from "@/components/BotDemos";
-import { BRAND, COMPARISON_ROWS, HOW_IT_WORKS_STEPS } from "@/data/savage-data";
+import { COMPARISON_ROWS, HOW_IT_WORKS_STEPS } from "@/data/savage-data";
+import { useBrand } from "@/lib/site-content";
 
 export function ProductShowcase() {
+  const BRAND = useBrand();
   return (
     <>
       <section id="product" className="mx-auto max-w-7xl space-y-20 px-4 py-20 lg:px-8">

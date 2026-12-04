@@ -7,6 +7,7 @@ import { PackagesSection } from "@/components/PackagesSection";
 import { CommunityAndFaq } from "@/components/CommunityAndFaq";
 import { BRAND, type CurrencyCode } from "@/data/savage-data";
 import { applySiteLanguage, type SiteLanguage } from "@/lib/site-language";
+import { SiteContentProvider, useBrand, useSiteContent } from "@/lib/site-content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +30,29 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+
+/** Admin panelinde bakım modu açıksa tüm siteyi örten tam ekran bilgi katmanı. */
+function MaintenanceGate() {
+  const { maintenance } = useSiteContent();
+  const brand = useBrand();
+  if (!maintenance.enabled) return null;
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 text-center">
+      <div className="max-w-md">
+        <div className="font-display text-4xl font-extrabold uppercase tracking-tight text-foreground">Bakımdayız</div>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{maintenance.message}</p>
+        <a
+          href={brand.discordUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-6 inline-flex h-11 items-center rounded-xl bg-discord-blurple px-6 text-sm font-semibold text-foreground hover:opacity-90"
+        >
+          {brand.discordLabel}
+        </a>
+      </div>
+    </div>
+  );
+}
 
 function Index() {
   const [currency, setCurrency] = useState<CurrencyCode>("TRY");
@@ -66,6 +90,8 @@ function Index() {
     setCookieChoice(choice);
   };
   return (
+    <SiteContentProvider>
+    <MaintenanceGate />
     <div className="savage-page-bg min-h-screen bg-background text-foreground">
       <Navbar
         currency={currency}
@@ -88,5 +114,6 @@ function Index() {
       </div>}
       {storageReady && cookieChoice && <button onClick={() => setCookieChoice(null)} className="fixed bottom-3 left-3 z-40 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-lg">Çerezleri yönet</button>}
     </div>
+    </SiteContentProvider>
   );
 }

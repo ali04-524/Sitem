@@ -2,12 +2,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  BOT_PACKAGES,
-  BRAND,
   CURRENCY_CONFIG,
   type BotPackage,
   type CurrencyCode,
 } from "@/data/savage-data";
+import { useBrand, useSiteContent } from "@/lib/site-content";
 
 type TierKey = "weekly" | "monthly" | "yearly" | "lifetime";
 
@@ -23,6 +22,8 @@ interface PackagesSectionProps {
 }
 
 export function PackagesSection({ currency }: PackagesSectionProps) {
+  const BRAND = useBrand();
+  const { packages } = useSiteContent();
   const [selectedOrder, setSelectedOrder] = useState<{
     pkg: BotPackage;
     tierLabel: string;
@@ -59,7 +60,7 @@ export function PackagesSection({ currency }: PackagesSectionProps) {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {BOT_PACKAGES.map((pkg) => (
+        {packages.map((pkg) => (
           <div
             key={pkg.id}
             className={

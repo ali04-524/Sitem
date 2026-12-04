@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, Handshake, Hash } from "lucide-react";
 import savageLogo from "@/assets/savage-logo.png";
-import { BRAND } from "@/data/savage-data";
+import { useBrand } from "@/lib/site-content";
 
 const TICKET_BUTTONS = [
   { id: "support", label: "Destek", emoji: "🛡️" },
@@ -11,6 +11,7 @@ const TICKET_BUTTONS = [
 ];
 
 export function HeroSection() {
+  const BRAND = useBrand();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   return (

@@ -1,9 +1,10 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import savageLogo from "@/assets/savage-logo.png";
-import { BRAND } from "@/data/savage-data";
+import { useBrand } from "@/lib/site-content";
 import { LEGAL_PAGES } from "@/data/legal";
 
 export function LegalLinks() {
+  const BRAND = useBrand();
   return (
     <div className="flex flex-col items-start gap-2 text-sm text-muted-foreground">
       {LEGAL_PAGES.map((page) => (

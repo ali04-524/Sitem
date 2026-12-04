@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Menu, Percent, X } from "lucide-react";
 import savageLogo from "@/assets/savage-logo.png";
-import { BRAND, type CurrencyCode } from "@/data/savage-data";
+import type { CurrencyCode } from "@/data/savage-data";
+import { useBrand, useSiteContent } from "@/lib/site-content";
 import type { SiteLanguage } from "@/lib/site-language";
 
 const NAV_LINKS = [
@@ -23,6 +24,8 @@ interface NavbarProps {
 }
 
 export function Navbar({ currency, onCurrencyChange, language, onLanguageChange }: NavbarProps) {
+  const BRAND = useBrand();
+  const { site } = useSiteContent();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [activeHref, setActiveHref] = useState("#home");
@@ -48,15 +51,17 @@ export function Navbar({ currency, onCurrencyChange, language, onLanguageChange 
 
   return (
     <div className="sticky top-0 z-50">
-      <div className="border-b border-border bg-announcement px-4 py-2 text-center text-xs text-foreground/90">
-        <span className="inline-flex items-center gap-1.5 font-medium">
-          <Percent className="size-3.5 text-primary" />
-          <span>{BRAND.announcement}</span>
-          <a href="#packages" className="ml-1 underline underline-offset-4 transition-colors hover:text-primary">
-            Paketleri incele
-          </a>
-        </span>
-      </div>
+      {site.announcementEnabled && site.announcement && (
+        <div className="border-b border-border bg-announcement px-4 py-2 text-center text-xs text-foreground/90">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <Percent className="size-3.5 text-primary" />
+            <span>{BRAND.announcement}</span>
+            <a href="#packages" className="ml-1 underline underline-offset-4 transition-colors hover:text-primary">
+              Paketleri incele
+            </a>
+          </span>
+        </div>
+      )}
 
       <header className="border-b border-border bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">

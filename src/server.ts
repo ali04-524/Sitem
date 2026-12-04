@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { loadReferences } from "./lib/references";
+import { handleAdminRoutes, loadContent, resolveEnv } from "./lib/admin-server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -50,13 +51,15 @@ function isH3SwallowedErrorBody(body: string): boolean {
 const REFERENCES_PATH = "/api/references";
 const REFERENCES_TTL_SECONDS = 600;
 
-async function handleReferences(request: Request, ctx: unknown): Promise<Response> {
+async function handleReferences(request: Request, env: unknown, ctx: unknown): Promise<Response> {
   const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
   const cacheKey = new Request(new URL(request.url).origin + REFERENCES_PATH, { method: "GET" });
   const cached = cache ? await cache.match(cacheKey) : undefined;
   if (cached) return cached;
 
-  const data = await loadReferences();
+  // Davet listesi admin panelinden (KV) gelir; KV yoksa savage-data.ts varsayılanı kullanılır.
+  const content = await loadContent(await resolveEnv(request, env));
+  const data = await loadReferences(content.references);
   const allLive = data.every((item) => item.name !== "Partner sunucusu");
   const response = new Response(JSON.stringify(data), {
     headers: {
@@ -72,6 +75,18 @@ async function handleReferences(request: Request, ctx: unknown): Promise<Respons
   return response;
 }
 
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
@@ -80,20 +95,16 @@ export default {
     try {
       const { pathname } = new URL(request.url);
       if (pathname === REFERENCES_PATH && request.method === "GET") {
-        return await handleReferences(request, ctx);
+        return await handleReferences(request, env, ctx);
       }
+      // Admin paneli: /api/content, /api/admin/*, /admin/auth/* (sayfanın kendisi /admin → TanStack)
+      const adminResponse = await handleAdminRoutes(request, env, ctx);
+      if (adminResponse) return withSecurityHeaders(adminResponse);
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      const headers = new Headers(normalized.headers);
-      headers.set("X-Content-Type-Options", "nosniff");
-      headers.set("X-Frame-Options", "DENY");
-      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-      headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-      headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-      headers.set("Cross-Origin-Opener-Policy", "same-origin");
-      headers.set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
-      return new Response(normalized.body, { status: normalized.status, statusText: normalized.statusText, headers });
+      return withSecurityHeaders(normalized);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

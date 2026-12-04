@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Cloudflare'de görünecek Worker adı (istediğin gibi değiştirebilirsin)
-  "name": "savagebots-yeni",
+  "name": "savagebots",
   // Nitro (cloudflare_module) çıktısı: `vite build` sonrası .output/ altında oluşur
   "main": ".output/server/index.mjs",
   "compatibility_date": "2026-11-01",
@@ -11,7 +11,16 @@
     // Statik dosyalar (JS/CSS/görsel) Worker çalışmadan doğrudan edge'den servis edilir
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Admin paneli içeriği (paketler, referanslar, ekip, ayarlar) burada saklanır.
+  // `id` yok: Wrangler ilk deploy'da namespace'i otomatik oluşturur. Hata verirse ADMIN_KURULUM.md "KV" adımına bak.
+  "kv_namespaces": [{ "binding": "CONTENT_KV" }],
+  // Gizli olmayan ayarlar. Gizli olanlar (CLIENT_SECRET, SESSION_SECRET) `wrangler secret put` ile eklenir.
+  "vars": {
+    "DISCORD_CLIENT_ID": "1564943714625917020",
+    // Panele girebilecek Discord kullanıcı ID'leri, virgülle ayır: "111111111111111111,222222222222222222"
+    "ADMIN_DISCORD_IDS": "1499359231755685989"
+  }
   // Özel alan adı: Cloudflare paneli > Workers > savagebots > Settings > Domains & Routes
   // veya: "routes": [{ "pattern": "savagebots.com", "custom_domain": true }]
 }

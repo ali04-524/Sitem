@@ -1,4 +1,4 @@
-import { REFERENCE_INVITES } from "@/data/savage-data";
+import { REFERENCE_INVITES, type ReferenceInvite } from "@/data/savage-data";
 
 export type LiveReference = {
   id: string;
@@ -87,9 +87,9 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 }
 
 /** Discord davet bilgilerini tek seferde (sunucu tarafında) toplar. Başarısız olanlar genel adla döner. */
-export async function loadReferences(): Promise<LiveReference[]> {
-  const results = await mapLimit(REFERENCE_INVITES, 3, loadOne);
-  return REFERENCE_INVITES.map(
+export async function loadReferences(invites: ReferenceInvite[] = REFERENCE_INVITES): Promise<LiveReference[]> {
+  const results = await mapLimit(invites, 3, loadOne);
+  return invites.map(
     (reference, index) =>
       results[index] ?? {
         id: reference.id,

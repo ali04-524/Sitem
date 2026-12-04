@@ -8,16 +8,21 @@ import {
 } from "@/components/ui/accordion";
 import { LegalLinks } from "@/components/LegalLinks";
 import savageLogo from "@/assets/savage-logo.png";
-import { BRAND, FAQ_ITEMS, REFERENCE_INVITES } from "@/data/savage-data";
+import { FAQ_ITEMS } from "@/data/savage-data";
+import { useBrand, useSiteContent } from "@/lib/site-content";
 import { loadOne, type LiveReference } from "@/lib/references";
 
 export function CommunityAndFaq() {
+  const BRAND = useBrand();
+  const { references, team, ready } = useSiteContent();
   const [referenceServers, setReferenceServers] = useState<LiveReference[]>([]);
 
   useEffect(() => {
+    // İçerik (davet listesi) gelmeden istek atma: varsayılan liste ile gereksiz çift istek olmasın.
+    if (!ready) return;
     const controller = new AbortController();
     const fallback = () =>
-      REFERENCE_INVITES.map((reference) => ({
+      references.map((reference) => ({
         id: reference.id,
         inviteCode: reference.inviteCode,
         name: "Partner sunucusu",
@@ -41,7 +46,7 @@ export function CommunityAndFaq() {
         }
       });
     return () => controller.abort();
-  }, []);
+  }, [ready, references]);
 
   return (
     <>
@@ -137,6 +142,25 @@ export function CommunityAndFaq() {
           <Users className="size-5 text-primary" />
         </div>
 
+        {team.length > 0 && (
+          <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {team.map((member) => (
+              <div key={member.id} className="savage-card-smooth flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary font-display text-lg font-bold text-primary">
+                  {(member.initial || member.name).slice(0, 1).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-foreground">{member.name}</div>
+                  <div className="truncate text-xs text-muted-foreground">{member.handle}</div>
+                </div>
+                <span className="ml-auto shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                  {member.role === "FOUNDER" ? "Kurucu" : member.role === "MANAGEMENT" ? "Yönetim" : "Ekip"}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="savage-card-smooth rounded-2xl border border-border bg-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div className="flex items-center gap-4">
@@ -147,7 +171,7 @@ export function CommunityAndFaq() {
               </div>
             </div>
             <a href={BRAND.discordUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-xl bg-discord-blurple px-5 text-sm font-semibold text-foreground hover:opacity-90">
-              discord.gg/savagebots
+              {BRAND.discordLabel}
             </a>
           </div>
         </div>
